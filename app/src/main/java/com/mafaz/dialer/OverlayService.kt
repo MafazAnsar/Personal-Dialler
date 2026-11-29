@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.Icon
 import android.graphics.drawable.GradientDrawable
 import android.database.ContentObserver
@@ -195,6 +196,13 @@ class OverlayService : Service() {
                 }
             }
             true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            box.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                if (view.width > 0 && view.height > 0) {
+                    view.systemGestureExclusionRects = listOf(Rect(0, 0, view.width, view.height))
+                }
+            }
         }
         wm.addView(box, lp)
         handle = box
