@@ -729,6 +729,16 @@ class PanelView(
             labels.add("Contact details")
             runs.add { Actions.openContact(context, p); onClose() }
         }
+        val activeSims = Sims.list(context)
+        if (activeSims.size >= 2) {
+            for ((simIndex, sim) in activeSims.withIndex()) {
+                labels.add("Call using " + Sims.displayLabel(context, simIndex, sim.label))
+                runs.add {
+                    Sims.place(context, p.number, sim.handle)
+                    dismissPopup()
+                }
+            }
+        }
         val cid = p.contactId ?: Repo.lookup(context, p.number)?.contactId
         if (cid != null && pane.numberCount(cid) > 1) {
             val d = Store.defaultNumber(context, cid)
