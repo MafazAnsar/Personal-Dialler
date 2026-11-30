@@ -165,6 +165,21 @@ class MainActivity : Activity() {
             prefs.edit().putString("sim", order[(order.indexOf(now) + 1) % order.size]).apply()
             refresh()
         }
+        text("Names shown for available SIM connections:")
+        val detected = Sims.list(this)
+        for (i in 0..1) {
+            val carrier = detected.getOrNull(i)?.label ?: "SIM " + (i + 1)
+            text("SIM " + (i + 1))
+            val simName = EditText(this)
+            simName.setSingleLine()
+            simName.setText(prefs.getString("sim_name_" + i, carrier))
+            simName.hint = carrier
+            styleEdit(simName)
+            simName.afterTextChanged { value ->
+                prefs.edit().putString("sim_name_" + i, value.trim()).apply()
+            }
+            root.addView(simName)
+        }
         switch("Block calls from numbers not in your contacts (careful: may block delivery or hospital calls)", "blockunknown", false)
         switch("Block hidden numbers", "blockhidden", false)
         text("Quick replies when declining a call (one per line):")
