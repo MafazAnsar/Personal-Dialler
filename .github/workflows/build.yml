@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main, fix/overlay-edge-swipe]
+    branches: [main, fix/overlay-edge-swipe, feature/contact-long-press-sim-selection]
   workflow_dispatch:
 jobs:
   build:
