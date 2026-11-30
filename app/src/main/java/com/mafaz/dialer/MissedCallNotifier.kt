@@ -45,10 +45,13 @@ object MissedCallNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val secondaryText = if (name.isBlank()) "Missed call" else "Missed call · $number"
         val notification = Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Missed call: $title")
-            .setContentText(number)
+            // Prioritize the caller's name; keep the call status and number secondary.
+            .setContentTitle(title)
+            .setContentText(secondaryText)
+            .setStyle(Notification.BigTextStyle().bigText(secondaryText))
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setContentIntent(open)
             .setAutoCancel(true)
