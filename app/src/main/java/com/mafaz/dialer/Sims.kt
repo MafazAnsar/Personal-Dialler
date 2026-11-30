@@ -12,6 +12,10 @@ import android.telecom.TelecomManager
 class Sim(val handle: PhoneAccountHandle, val label: String)
 
 object Sims {
+    fun displayLabel(ctx: Context, index: Int, carrierLabel: String): String {
+        val custom = Ui.cfg(ctx).getString("sim_name_" + index, "")?.trim().orEmpty()
+        return if (custom.isNotEmpty()) custom else carrierLabel
+    }
     fun list(ctx: Context): List<Sim> {
         if (ctx.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
             return emptyList()
