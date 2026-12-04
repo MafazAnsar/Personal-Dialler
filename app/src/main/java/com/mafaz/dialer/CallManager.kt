@@ -29,6 +29,13 @@ object CallManager {
             ?: calls.firstOrNull { it.state != Call.STATE_DISCONNECTED }
             ?: calls.firstOrNull()
 
+    fun recoverableCall(): Call? =
+        calls.firstOrNull { it.state == Call.STATE_RINGING }
+            ?: calls.firstOrNull {
+                it.state == Call.STATE_ACTIVE || it.state == Call.STATE_DIALING ||
+                    it.state == Call.STATE_CONNECTING || it.state == Call.STATE_HOLDING
+            }
+
     fun other(): Call? {
         val c = current()
         return calls.firstOrNull {
