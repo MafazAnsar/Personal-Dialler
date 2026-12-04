@@ -26,6 +26,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -128,16 +130,39 @@ class MainActivity : Activity() {
             }
         }
 
-        heading("Floating dots", 18f)
-        toggle = addBtn("Start floating dots") { toggleService() }
+        heading("Floating shortcut", 18f)
+        toggle = addBtn("Start floating shortcut") { toggleService() }
+        text("Launcher symbol")
+        val launcherChoices = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val waveChoice = RadioButton(this).apply {
+            id = View.generateViewId()
+            text = "KOHA sound waves (default)"
+            setTextColor(Ui.text(this@MainActivity))
+        }
+        val dotsChoice = RadioButton(this).apply {
+            id = View.generateViewId()
+            text = "Traditional three dots"
+            setTextColor(Ui.text(this@MainActivity))
+        }
+        launcherChoices.addView(waveChoice)
+        launcherChoices.addView(dotsChoice)
+        launcherChoices.check(if (prefs.getString("launcher_style", "waves") == "dots") dotsChoice.id else waveChoice.id)
+        launcherChoices.setOnCheckedChangeListener { _, checkedId ->
+            val style = if (checkedId == dotsChoice.id) "dots" else "waves"
+            if (prefs.getString("launcher_style", "waves") != style) {
+                prefs.edit().putString("launcher_style", style).apply()
+                restartService()
+            }
+        }
+        root.addView(launcherChoices)
         sideBtn = addBtn("Side") {
             val now = prefs.getString("side", "left")
             prefs.edit().putString("side", if (now == "left") "right" else "left").apply()
             restartService()
             refresh()
         }
-        seek("Dot size", "dotsize", 2, 1)
-        seek("Dot opacity", "dotalpha", 100, 80)
+        seek("Three-dot size", "dotsize", 2, 1)
+        seek("Shortcut opacity", "dotalpha", 100, 80)
         seek("Panel width", "panelw", 10, 3)
 
         heading("Look", 18f)
@@ -593,8 +618,8 @@ class MainActivity : Activity() {
             mark(phone, true) + " Default Phone app\n" +
             mark(screen, true) + " Caller ID and blocking\n" +
             mark(fsi) + " Full-screen call alerts"
-        toggle.text = if (prefs.getBoolean("enabled", false)) "Stop floating dots" else "Start floating dots"
-        sideBtn.text = "Dots on the " + prefs.getString("side", "left") + " edge (tap to switch)"
+        toggle.text = if (prefs.getBoolean("enabled", false)) "Stop floating shortcut" else "Start floating shortcut"
+        sideBtn.text = "Shortcut on the " + prefs.getString("side", "left") + " edge (tap to switch)"
         simBtn.text = "SIM for calls: " + simLabel() + " (tap to change)"
         posBtn.text = "Column icons: " + when (prefs.getString("actpos", "center")) {
             "top" -> "at the top"
