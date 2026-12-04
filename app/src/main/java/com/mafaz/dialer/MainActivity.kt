@@ -75,7 +75,7 @@ class MainActivity : Activity() {
         }
 
         heading("Personal Dialler", 26f)
-        text("Floating dots shortcut and a private phone app. Nothing leaves your phone.")
+        text("KOHA floating shortcut and a private phone app. Nothing leaves your phone.")
         addBtn("Open keypad") {
             startActivity(Intent(this, PanelActivity::class.java).putExtra(PanelActivity.EXTRA_KEYPAD, true))
         }
