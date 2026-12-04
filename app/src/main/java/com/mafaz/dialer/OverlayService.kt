@@ -26,6 +26,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.FrameLayout
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -113,8 +114,8 @@ class OverlayService : Service() {
         )
         val n = Notification.Builder(this, "dots")
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle("Floating dots active")
-            .setContentText("Tap to open the dialler")
+            .setContentTitle("KOHA shortcut active")
+            .setContentText("Tap to open the panel")
             .setContentIntent(open)
             .addAction(
                 Notification.Action.Builder(
@@ -134,27 +135,40 @@ class OverlayService : Service() {
     private fun showHandle() {
         val left = prefs.getString("side", "left") == "left"
         val svc = this
-        val dotDp = when (prefs.getInt("dotsize", 1)) {
-            0 -> 6
-            1 -> 8
-            else -> 11
+        val pill = GradientDrawable().apply {
+            setColor(0x33000000)
+            cornerRadius = dp(14).toFloat()
         }
-        val box = LinearLayout(svc)
-        box.orientation = LinearLayout.VERTICAL
-        box.gravity = Gravity.CENTER
-        box.setPadding(dp(12), dp(14), dp(12), dp(14))
+        val box: View = if (prefs.getString("launcher_style", "waves") == "dots") {
+            val dotDp = when (prefs.getInt("dotsize", 1)) {
+                0 -> 6
+                1 -> 8
+                else -> 11
+            }
+            LinearLayout(svc).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(14), dp(12), dp(14))
+                background = pill
+                repeat(3) {
+                    val dot = View(svc)
+                    dot.background = Ui.circle(Ui.accent(svc))
+                    val dotLp = LinearLayout.LayoutParams(dp(dotDp), dp(dotDp))
+                    dotLp.setMargins(0, dp(3), 0, dp(3))
+                    addView(dot, dotLp)
+                }
+            }
+        } else {
+            FrameLayout(svc).apply {
+                setPadding(dp(8), dp(12), dp(8), dp(12))
+                background = pill
+                addView(
+                    SoundWaveGlyphView(svc),
+                    FrameLayout.LayoutParams(dp(34), dp(42), Gravity.CENTER)
+                )
+            }
+        }
         box.alpha = max(20, prefs.getInt("dotalpha", 80)) / 100f
-        val pill = GradientDrawable()
-        pill.setColor(0x33000000)
-        pill.cornerRadius = dp(14).toFloat()
-        box.background = pill
-        repeat(3) {
-            val dot = View(svc)
-            dot.background = Ui.circle(Ui.accent(svc))
-            val lp = LinearLayout.LayoutParams(dp(dotDp), dp(dotDp))
-            lp.setMargins(0, dp(3), 0, dp(3))
-            box.addView(dot, lp)
-        }
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
