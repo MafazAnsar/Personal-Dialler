@@ -1,12 +1,14 @@
 package com.mafaz.dialer
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.CallLog
+import android.telecom.Call
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.format.DateUtils
@@ -65,6 +67,10 @@ class ContactsPane(
     private var lastTapTime = 0L
     private var selected: Person? = null
 
+    private val activeCallBanner = LinearLayout(ctx)
+    private val activeCallText = TextView(ctx)
+    private val callListener: () -> Unit = { post { refreshActiveCallBanner() } }
+
     private val search = EditText(ctx)
     private val selBar = LinearLayout(ctx)
     private val selAv = AvatarView(ctx)
@@ -90,6 +96,38 @@ class ContactsPane(
         isClickable = true
         background = Ui.round(Ui.bg(ctx), dp(18))
         setPadding(dp(8), dp(8), dp(8), dp(8))
+
+        activeCallBanner.orientation = HORIZONTAL
+        activeCallBanner.gravity = Gravity.CENTER_VERTICAL
+        activeCallBanner.setPadding(dp(12), dp(9), dp(12), dp(9))
+        activeCallBanner.background = Ui.round(Ui.withAlpha(Ui.accent(ctx), 0x30), dp(12))
+        val callMark = TextView(ctx)
+        callMark.text = "\u260E"
+        callMark.textSize = 18f
+        callMark.setTextColor(Ui.accent(ctx))
+        activeCallBanner.addView(callMark, LinearLayout.LayoutParams(WC, WC))
+        activeCallText.textSize = 13f
+        activeCallText.setTextColor(Ui.text(ctx))
+        activeCallText.setSingleLine()
+        val callTextLp = LinearLayout.LayoutParams(0, WC, 1f)
+        callTextLp.leftMargin = dp(10)
+        activeCallBanner.addView(activeCallText, callTextLp)
+        activeCallBanner.visibility = View.GONE
+        activeCallBanner.setOnClickListener {
+            if (CallManager.recoverableCall() != null) {
+                try {
+                    val callIntent = Intent(context, InCallActivity::class.java)
+                    callIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    context.startActivity(callIntent)
+                } catch (e: Exception) {
+                    AppLog.w(context, "ContactsPane.openCall", e)
+                }
+            }
+        }
+        val callBannerLp = LinearLayout.LayoutParams(MP, WC)
+        callBannerLp.bottomMargin = dp(8)
+        addView(activeCallBanner, callBannerLp)
+        refreshActiveCallBanner()
 
         search.hint = "Search contacts and recents"
         search.setSingleLine()
@@ -198,6 +236,36 @@ class ContactsPane(
     }
 
     private fun dp(v: Int) = Ui.dp(context, v)
+
+    private fun refreshActiveCallBanner() {
+        val call = CallManager.recoverableCall()
+        if (call == null) {
+            activeCallBanner.visibility = View.GONE
+            return
+        }
+        val number = CallManager.numberOf(call)
+        val who = Repo.lookup(context, number)?.name ?: if (number.isBlank()) "Unknown caller" else number
+        val stateLabel = when (call.state) {
+            Call.STATE_RINGING -> "Incoming call"
+            Call.STATE_DIALING, Call.STATE_CONNECTING -> "Calling"
+            Call.STATE_HOLDING -> "Return to call · on hold"
+            else -> "Return to call"
+        }
+        activeCallText.text = "$stateLabel · $who  ›"
+        activeCallBanner.contentDescription = "$stateLabel with $who. Open KOHA call screen."
+        activeCallBanner.visibility = View.VISIBLE
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        CallManager.addListener(callListener)
+        refreshActiveCallBanner()
+    }
+
+    override fun onDetachedFromWindow() {
+        CallManager.removeListener(callListener)
+        super.onDetachedFromWindow()
+    }
 
     fun selectedPerson(): Person? = selected
 
