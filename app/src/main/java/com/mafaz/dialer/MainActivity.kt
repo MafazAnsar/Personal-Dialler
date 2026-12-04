@@ -279,7 +279,11 @@ class MainActivity : Activity() {
         tip.setPadding(0, dp(20), 0, 0)
         root.addView(tip)
 
-        heading("About", 18f)
+        heading("About KOHA", 20f)
+        text("Inspired by the Koha, Sri Lanka's distinctive songbird, recognised by its unmistakable call.")
+        text("KOHA began with a simple idea: your calls, contacts and communication information should remain personal and under your control.")
+        text("The bird's call inspired our sound-wave identity. Those waves became more than a logo — they became the floating launcher, putting your communication tools just a tap away.")
+        text("KOHA Dialler — Your connections. Your privacy. Your control.")
         text(aboutText())
     }
 
