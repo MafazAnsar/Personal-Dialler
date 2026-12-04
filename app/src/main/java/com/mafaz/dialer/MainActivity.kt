@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var gearBtn: Button
     private lateinit var actionsBox: LinearLayout
     private lateinit var visualThemeBox: LinearLayout
+    private var setupViews: List<View> = emptyList()
 
     private fun dp(v: Int) = Ui.dp(this, v)
 
@@ -74,7 +75,7 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
 
-        heading("Personal Dialler", 26f)
+        heading("KOHA Dialler", 26f)
         text("KOHA floating shortcut and a private phone app. Nothing leaves your phone.")
         addBtn("Open keypad") {
             startActivity(Intent(this, PanelActivity::class.java).putExtra(PanelActivity.EXTRA_KEYPAD, true))
@@ -85,6 +86,7 @@ class MainActivity : Activity() {
         status.setPadding(0, dp(12), 0, dp(4))
         root.addView(status)
 
+        val setupStartIndex = root.childCount
         heading("Setup", 18f)
         addBtn("1. Allow contacts, call log and phone") {
             val p = arrayListOf(
@@ -129,6 +131,7 @@ class MainActivity : Activity() {
                 startActivity(i)
             }
         }
+        setupViews = (setupStartIndex until root.childCount).map { root.getChildAt(it) }
 
         heading("Floating shortcut", 18f)
         toggle = addBtn("Start floating shortcut") { toggleService() }
@@ -270,7 +273,7 @@ class MainActivity : Activity() {
         numLenControl()
 
         val tip = TextView(this)
-        tip.text = "If a permission switch is greyed out: Settings > Apps > Personal Dialler > three-dot menu > Allow restricted settings."
+        tip.text = "If a permission switch is greyed out: Settings > Apps > KOHA Dialler > three-dot menu > Allow restricted settings."
         tip.textSize = 12f
         tip.setTextColor(Ui.sub(this))
         tip.setPadding(0, dp(20), 0, 0)
@@ -602,7 +605,8 @@ class MainActivity : Activity() {
         val perms = listOf(
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.CALL_PHONE
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_PHONE_STATE
         ).all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         val overlay = Settings.canDrawOverlays(this)
         val pm = getSystemService(PowerManager::class.java)
@@ -612,12 +616,14 @@ class MainActivity : Activity() {
         val screen = rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
         val fsi = if (Build.VERSION.SDK_INT >= 34)
             getSystemService(NotificationManager::class.java).canUseFullScreenIntent() else true
-        status.text = mark(perms) + " Contacts, call log, phone\n" +
+        status.text = mark(perms) + " Contacts, call log, phone and SIM access\n" +
             mark(overlay) + " Display over other apps\n" +
             mark(battery, true) + " Battery unrestricted\n" +
             mark(phone, true) + " Default Phone app\n" +
             mark(screen, true) + " Caller ID and blocking\n" +
             mark(fsi) + " Full-screen call alerts"
+        val setupComplete = perms && overlay && phone && fsi
+        setupViews.forEach { it.visibility = if (setupComplete) View.GONE else View.VISIBLE }
         toggle.text = if (prefs.getBoolean("enabled", false)) "Stop floating shortcut" else "Start floating shortcut"
         sideBtn.text = "Shortcut on the " + prefs.getString("side", "left") + " edge (tap to switch)"
         simBtn.text = "SIM for calls: " + simLabel() + " (tap to change)"
