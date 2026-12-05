@@ -23,6 +23,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -280,6 +281,16 @@ class MainActivity : Activity() {
         root.addView(tip)
 
         heading("About KOHA", 20f)
+        val kohaArtwork = ImageView(this).apply {
+            contentDescription = "KOHA bird and sound-wave icon"
+            setImageResource(R.drawable.koha_icon)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+        }
+        root.addView(
+            kohaArtwork,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190))
+        )
         text("Inspired by the Koha, Sri Lanka's distinctive songbird, recognised by its unmistakable call.")
         text("KOHA began with a simple idea: your calls, contacts and communication information should remain personal and under your control.")
         text("The bird's call inspired our sound-wave identity. Those waves became more than a logo — they became the floating launcher, putting your communication tools just a tap away.")
