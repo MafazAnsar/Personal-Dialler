@@ -32,8 +32,8 @@
     <application
         android:name=".App"
         android:allowBackup="false"
-        android:icon="@drawable/koha_launcher"
-        android:roundIcon="@drawable/koha_launcher"
+        android:icon="@drawable/koha_icon"
+        android:roundIcon="@drawable/koha_icon"
         android:label="KOHA Dialler"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
